@@ -43,4 +43,34 @@ class AlertLogicTest {
 
     @Test fun onePercentJitterDoesNotReset() =
         assertEquals(setOf(30), d(26, last = 25, alerted = setOf(30)).newAlerted)
+
+    private fun delay(level: Int, plugged: Boolean = false, alerted: Set<Int> = emptySet()) =
+        AlertLogic.nextDelayMinutes(level, plugged, alerted)
+
+    @Test fun fullBatteryChecksRarely() = assertEquals(240L, delay(90))
+    @Test fun midBatteryScalesWithDistance() = assertEquals(75L, delay(45)) // 15 pts @ 12%/h
+    @Test fun nearThresholdChecksOften() = assertEquals(15L, delay(32))
+    @Test fun targetsNextUnalertedThreshold() = assertEquals(25L, delay(25, alerted = setOf(30))) // 5 pts to 20
+    @Test fun allAlertedWaitsMax() = assertEquals(240L, delay(8, alerted = setOf(30, 20, 10)))
+    @Test fun chargingUsesChargingDelay() = assertEquals(120L, delay(50, plugged = true))
+
+    @Test fun fewerWakeupsThanFixed30Min() {
+        // Simulate 100% -> 5% at a typical 2.5%/h drain; count checks.
+        var minute = 0L; var checks = 0; var alerted = emptySet<Int>(); var last: Int? = null
+        val fired = mutableListOf<Int>()
+        while (true) {
+            val level = (100 - minute * 2.5 / 60).toInt()
+            if (level < 5) break
+            checks++
+            val r = d(level, last = last, alerted = alerted)
+            r.alertAt?.let { fired += it }
+            alerted = r.newAlerted; last = level
+            minute += delay(level, alerted = alerted)
+        }
+        val fixedChecks = (95 / 2.5 * 2).toInt() // 76 checks at a fixed 30 min
+        assertEquals(listOf(30, 20, 10), fired)
+        // ~39 vs 76: worst-case drain assumption keeps checks frequent near each threshold.
+        org.junit.Assert.assertTrue("adaptive=$checks fixed=$fixedChecks", checks * 10 < fixedChecks * 6)
+        println("adaptive checks=$checks vs fixed=$fixedChecks")
+    }
 }

@@ -20,4 +20,23 @@ object AlertLogic {
             ?: return Decision(null, alerted)
         return Decision(t, alerted + THRESHOLDS.filter { it >= t })
     }
+
+    /** Worst-case drain (%/hour), e.g. GPS + LTE workout. Higher = safer but more wake-ups. */
+    const val WORST_CASE_DRAIN_PER_HOUR = 12
+    const val MIN_DELAY_MIN = 15L   // WorkManager's practical floor
+    const val MAX_DELAY_MIN = 240L  // still notice a charge/reset within a few hours
+    const val CHARGING_DELAY_MIN = 120L
+
+    /**
+     * Minutes until the next check: the time the battery would need to reach the next
+     * pending threshold at worst-case drain, clamped to [MIN_DELAY_MIN, MAX_DELAY_MIN].
+     * Checks get more frequent as a threshold approaches, so alerts land close to it.
+     */
+    fun nextDelayMinutes(level: Int, pluggedIn: Boolean, alerted: Set<Int>): Long {
+        if (pluggedIn) return CHARGING_DELAY_MIN
+        val next = THRESHOLDS.filter { it < level && it !in alerted }.maxOrNull()
+            ?: return MAX_DELAY_MIN // nothing left to alert until a recharge resets
+        val minutes = (level - next) * 60L / WORST_CASE_DRAIN_PER_HOUR
+        return minutes.coerceIn(MIN_DELAY_MIN, MAX_DELAY_MIN)
+    }
 }

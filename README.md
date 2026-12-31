@@ -2,7 +2,7 @@
 
 A Wear OS app (Kotlin + Jetpack Compose) for the Galaxy Watch 8 Classic.
 
-- Checks the battery every 30 minutes with WorkManager.
+- Checks the battery with WorkManager on an adaptive schedule. Each check schedules the next from the distance to the next threshold, assuming a worst-case drain of 12%/h, within 15 minutes to 4 hours: about 4 hours when the battery is full and 15 minutes just above a threshold. In a simulated full discharge at a typical 2.5%/h, that's about half the wake-ups of a fixed 30-minute timer (39 vs 76), and alerts that land closer to 30/20/10%. The worst-case drain assumption is deliberately conservative, so a sudden GPS workout can't make the app sleep past a threshold.
 - Notifies and vibrates **once each** at 30%, 20% and 10%. The vibration at 10% is stronger.
 - Alerts reset when the watch starts charging.
 - One screen shows the current battery % and an on/off toggle.
