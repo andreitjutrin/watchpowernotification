@@ -44,6 +44,21 @@ class AlertLogicTest {
     @Test fun onePercentJitterDoesNotReset() =
         assertEquals(setOf(30), d(26, last = 25, alerted = setOf(30)).newAlerted)
 
+    @Test fun waveformIsFullStrengthAndCapped() {
+        for (strong in listOf(false, true)) {
+            val (t, a) = AlertLogic.alertWaveform(strong)
+            assertEquals(t.size, a.size)
+            val total = t.sum()
+            org.junit.Assert.assertTrue("total=$total", total in (AlertLogic.ALERT_VIBRATION_MS - 5_000)..AlertLogic.ALERT_VIBRATION_MS)
+            org.junit.Assert.assertTrue(a.all { it == 0 || it == 255 })
+        }
+    }
+
+    @Test fun strongWaveformBuzzesMore() {
+        fun onTime(strong: Boolean) = AlertLogic.alertWaveform(strong).let { (t, a) -> t.indices.filter { a[it] > 0 }.sumOf { t[it] } }
+        org.junit.Assert.assertTrue(onTime(true) > onTime(false))
+    }
+
     private fun delay(level: Int, plugged: Boolean = false, alerted: Set<Int> = emptySet()) =
         AlertLogic.nextDelayMinutes(level, plugged, alerted)
 

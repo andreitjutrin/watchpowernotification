@@ -22,8 +22,8 @@
         <mxCell id="worker" value="&lt;b&gt;BatteryCheckWorker&lt;/b&gt;&lt;br&gt;• read level + charging state&lt;br&gt;• charging → reset alerted&lt;br&gt;• else → AlertLogic decides threshold&lt;br&gt;(see page 2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="820" y="300" width="250" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="notifier" value="&lt;b&gt;Notifier&lt;/b&gt;&lt;br&gt;• Notification on channel &quot;low_battery&quot;&lt;br&gt;• Vibrator: 30/20% = one 400 ms pulse&lt;br&gt;• 10% = 3 × 700 ms pulses at max amplitude" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;spacingLeft=10;" vertex="1" parent="1">
-          <mxGeometry x="820" y="500" width="250" height="110" as="geometry" />
+        <mxCell id="notifier" value="&lt;b&gt;Notifier → AlertActivity&lt;/b&gt;&lt;br&gt;• Ongoing notification (full-screen intent, Dismiss action)&lt;br&gt;• Opens full-screen AlertActivity (SYSTEM_ALERT_WINDOW)&lt;br&gt;• Repeating full-strength buzz, 10 min cap:&lt;br&gt;&amp;nbsp;&amp;nbsp;30/20% = 2 × 800 ms / 4.4 s; 10% = 3 × 1 s / 4.6 s&lt;br&gt;• Stays until Dismiss or charger plugged in" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="780" y="500" width="300" height="130" as="geometry" />
         </mxCell>
         <mxCell id="rcv" value="&lt;b&gt;Charge detection (in worker)&lt;/b&gt;&lt;br&gt;plugged in NOW, or level rose ≥ 2 pts since last check&lt;br&gt;→ reset alerted&lt;br&gt;&lt;i&gt;(no manifest POWER_CONNECTED receiver: not delivered on Android 8+)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="420" y="500" width="280" height="90" as="geometry" />
@@ -84,10 +84,10 @@
         <mxCell id="d3" value="T == 10?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
           <mxGeometry x="330" y="680" width="140" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="strong" value="Notify &quot;Battery critically low 10%&quot;&lt;br&gt;STRONG vibration: 3 × 700 ms, max amplitude" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="strong" value="Red full-screen alert &quot;Battery critical&quot;&lt;br&gt;Repeating 3 × 1 s buzz until Dismiss (10 min cap)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="560" y="680" width="260" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="normal" value="Notify &quot;Battery low T%&quot;&lt;br&gt;Normal vibration: 1 × 400 ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+        <mxCell id="normal" value="Amber full-screen alert &quot;Battery low&quot;&lt;br&gt;Repeating 2 × 800 ms buzz until Dismiss (10 min cap)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
           <mxGeometry x="40" y="680" width="240" height="80" as="geometry" />
         </mxCell>
         <mxCell id="end" value="Schedule next run, then Result.success()" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
