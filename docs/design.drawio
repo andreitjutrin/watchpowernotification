@@ -10,7 +10,7 @@
         <mxCell id="ui" value="&lt;b&gt;MainActivity&lt;/b&gt; (Compose for Wear OS)&lt;br&gt;• Shows current battery %&lt;br&gt;• On/Off toggle&lt;br&gt;• Live % via ACTION_BATTERY_CHANGED&lt;br&gt;• Asks POST_NOTIFICATIONS permission" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="100" width="300" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="prefs" value="&lt;b&gt;Prefs&lt;/b&gt; (SharedPreferences)&lt;br&gt;• enabled: Boolean&lt;br&gt;• alerted: Set&amp;lt;Int&amp;gt; (30/20/10 already fired)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;" vertex="1" parent="1">
+        <mxCell id="prefs" value="&lt;b&gt;Prefs&lt;/b&gt; (SharedPreferences)&lt;br&gt;• enabled: Boolean&lt;br&gt;• alerted: Set&amp;lt;Int&amp;gt; (30/20/10 already fired)&lt;br&gt;• lastLevel: Int (for charge detection)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="420" y="300" width="280" height="110" as="geometry" />
         </mxCell>
         <mxCell id="sched" value="&lt;b&gt;Scheduler&lt;/b&gt;&lt;br&gt;enable(): enqueueUniquePeriodicWork(&quot;battery_check&quot;, 30 min, KEEP)&lt;br&gt;disable(): cancelUniqueWork(&quot;battery_check&quot;)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=10;" vertex="1" parent="1">
@@ -25,7 +25,7 @@
         <mxCell id="notifier" value="&lt;b&gt;Notifier&lt;/b&gt;&lt;br&gt;• Notification on channel &quot;low_battery&quot;&lt;br&gt;• Vibrator: 30/20% = one 400 ms pulse&lt;br&gt;• 10% = 3 × 700 ms pulses at max amplitude" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="820" y="500" width="250" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="rcv" value="&lt;b&gt;PowerConnectedReceiver&lt;/b&gt;&lt;br&gt;ACTION_POWER_CONNECTED (manifest)&lt;br&gt;→ reset alerted immediately" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;" vertex="1" parent="1">
+        <mxCell id="rcv" value="&lt;b&gt;Charge detection (in worker)&lt;/b&gt;&lt;br&gt;plugged in NOW, or level rose ≥ 2 pts since last check&lt;br&gt;→ reset alerted&lt;br&gt;&lt;i&gt;(no manifest POWER_CONNECTED receiver: not delivered on Android 8+)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="420" y="500" width="280" height="90" as="geometry" />
         </mxCell>
         <mxCell id="e1" value="toggle" style="endArrow=classic;html=1;" edge="1" parent="1" source="ui" target="sched">
@@ -69,16 +69,16 @@
         <mxCell id="r" value="Read level % and charging state&lt;br&gt;(BatteryManager)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
           <mxGeometry x="290" y="180" width="220" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="d1" value="Charging?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="330" y="280" width="140" height="80" as="geometry" />
+        <mxCell id="d1" value="Plugged in, or level ≥ lastLevel + 2?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="300" y="270" width="200" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="reset" value="Clear alerted set&lt;br&gt;(re-arm 30/20/10)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+        <mxCell id="reset" value="Clear alerted set&lt;br&gt;(re-arm 30/20/10)&lt;br&gt;save lastLevel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="580" y="290" width="180" height="60" as="geometry" />
         </mxCell>
         <mxCell id="d2" value="Lowest threshold T in {30,20,10}&lt;br&gt;with level ≤ T and T not alerted?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
           <mxGeometry x="260" y="400" width="280" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="mark" value="Mark T and every higher threshold as alerted&lt;br&gt;(e.g. 35% → 15% fires once for 20, also marks 30)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+        <mxCell id="mark" value="Mark T and every higher threshold as alerted, save lastLevel&lt;br&gt;(e.g. 35% → 15% fires once for 20, also marks 30)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
           <mxGeometry x="270" y="570" width="260" height="70" as="geometry" />
         </mxCell>
         <mxCell id="d3" value="T == 10?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
